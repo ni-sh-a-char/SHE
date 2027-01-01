@@ -350,6 +350,14 @@ def _list_module():
             raise ValueErr("`list.chunk` needs a size of at least 1")
         return [items[i:i + size] for i in range(0, len(items), size)]
 
+    def window(xs, size):
+        """Every overlapping group of exactly `size` items."""
+        items = _need_list(xs, "window")
+        size = int(size)
+        if size < 1:
+            raise ValueErr("`list.window` needs a size of at least 1")
+        return [items[i:i + size] for i in range(len(items) - size + 1)]
+
     def group_by(interp, xs, fn):
         """Bucket items into a map, keyed by what the function returns."""
         out = {}
@@ -469,7 +477,7 @@ def _list_module():
         "index_of": index_of, "contains": contains, "slice": slice_,
         "take": take, "drop": drop, "first": first, "last": last,
         "reverse": reverse, "sort": sort, "unique": unique, "flatten": flatten,
-        "chunk": chunk, "group_by": group_by, "find": find,
+        "chunk": chunk, "window": window, "group_by": group_by, "find": find,
         "find_index": find_index, "partition": partition, "sum": sum_,
         "average": average, "mean": average, "zip": zip_, "join": join,
         "shuffle": shuffle, "concat": concat, "copy": copy, "empty?": is_empty,

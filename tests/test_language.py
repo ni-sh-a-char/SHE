@@ -557,6 +557,25 @@ def test_list_module():
     assert go("say [1,2,3].average()").strip() == "2"
 
 
+def test_list_window():
+    assert go("say [1,2,3,4] |> list.window(2)").strip() == "[[1, 2], [2, 3], [3, 4]]"
+    assert go("say [1,2,3].window(1)").strip() == "[[1], [2], [3]]"
+    assert go("say [1,2,3].window(3)").strip() == "[[1, 2, 3]]"
+    assert go("say [1,2].window(3)").strip() == "[]"
+    assert go("say [].window(1)").strip() == "[]"
+
+
+def test_list_window_does_not_modify_the_input():
+    source = "var xs = [1,2,3]\nsay xs.window(2)\nsay xs"
+    assert go(source).splitlines() == ["[[1, 2], [2, 3]]", "[1, 2, 3]"]
+
+
+@pytest.mark.parametrize("size", [0, -1])
+def test_list_window_rejects_nonpositive_size(size):
+    error = fails(f"say [1,2,3].window({size})")
+    assert "needs a size of at least 1" in str(error)
+
+
 def test_list_sort_by():
     source = 'say [{n: 2}, {n: 1}] |> list.sort(by: fun(m) -> m.n) |> to_text()'
     assert "1" in go(source)
